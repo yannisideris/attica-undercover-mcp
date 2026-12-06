@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { buildStartTextV14, openMissionV14, validatePlanV14, parseClocks, decodeKeyV14, DECKS } from "./generator_v14.js";
+import { buildStartTextV14, openMissionV14, validatePlanV14, parseClocks, decodeKeyV14 } from "./generator_v14.js";
 import { data } from "./generator.js";
 
 const failures = [];
@@ -16,12 +16,12 @@ for (let n = 0; n < 500; n++) {
   if (seeds.length !== 3 || !seeds.some((s) => s.endsWith("woman"))) failures.push("casting seeds");
   const key = /MISSION KEY: (\S+)/.exec(t)[1];
   const parts = decodeKeyV14(key);
-  if (new Set(parts.map(([mi]) => data.missions[mi].category)).size !== 3) failures.push("trio categories not distinct");
+  if (new Set(parts.map((mi) => data.missions[mi].category)).size !== 3) failures.push("trio categories not distinct");
   for (const k of [1, 2, 3]) {
     const brief = openMissionV14(key, k);
     const title = new RegExp(`\\nMISSION ${k}: ([^\\n]+)`).exec(t)[1].trim();
     if (!brief.includes(`MISSION ${k}: ${title}`)) failures.push("brief/title mismatch " + title);
-    for (const s of ["UNDERCURRENT:", "PRESSURE:", "WHEN:", "WILDCARD:", "TRUTH", "CLOCKS", "seal_mission_plan"]) if (!brief.includes(s)) failures.push("brief lacks " + s);
+    for (const s of ["TRUTH", "CLOCKS", "seal_mission_plan"]) if (!brief.includes(s)) failures.push("brief lacks " + s);
     if (openMissionV14(key, k) !== brief) failures.push("brief not deterministic");
     seen.set(title, (seen.get(title) || 0) + 1);
   }
@@ -38,7 +38,6 @@ if (!validatePlanV14(plan, "Only one | 4 | x")) failures.push("one clock accepte
 if (validatePlanV14(plan, "Delivery run | 6 | stash leaves\n- Alert | 4 | hunted")) failures.push("good plan rejected: " + validatePlanV14(plan, "Delivery run | 6 | stash leaves\n- Alert | 4 | hunted"));
 const clocks = parseClocks("1. Delivery run | 6 | stash leaves | by scooter\nnonsense line\nAlert | 99 | x");
 if (clocks.length !== 1 || clocks[0].onFull !== "stash leaves | by scooter") failures.push("clock parsing");
-for (const [d, cards] of Object.entries(DECKS)) if (cards.length < 6) failures.push("deck too small: " + d);
 
 if (failures.length) { console.error([...new Set(failures)].join("\n")); process.exit(1); }
 console.log(`v14 OK — 500 games, ${seen.size} distinct missions, start text chars min/avg/max:`, Math.min(...lens), Math.round(lens.reduce((a, b) => a + b) / lens.length), Math.max(...lens));

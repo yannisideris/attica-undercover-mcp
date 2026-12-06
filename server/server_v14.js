@@ -75,7 +75,7 @@ export function createAtticaServerV14() {
     {
       title: "Open the chosen mission",
       description:
-        "Use once, after the player's final mission choice. Returns the private design brief for that mission: its premise, server-drawn design seeds and what the plan must contain. Never reveal it to the player.",
+        "Use once, after the player's final mission choice. Returns the private design brief for that mission: its public description and what the plan must contain. Never reveal it to the player.",
       inputSchema: {
         mission_key: z.string().min(8).max(200).describe("The MISSION KEY from the start prompt."),
         mission_number: z.number().int().min(1).max(3).describe("The chosen mission number, 1-3.")

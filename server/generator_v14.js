@@ -1,7 +1,7 @@
 // Attica Undercover v14 prompt profile.
 // Keeps the proven v12.2 voice, characters, roll rules and the 72 public mission
 // descriptions. Drops the pre-written dossier variants: the GM designs each
-// mission itself, at mission start, from server-drawn design seeds, and the
+// mission itself, at mission start, from its public description alone, and the
 // server keeps the plan, the clocks and the hidden rolls.
 import { webcrypto } from "node:crypto";
 import { data } from "./generator.js";
@@ -81,8 +81,8 @@ function coreRulesV14() {
 }
 
 const LIVE_WORLD_V14 = `THE MISSION IS YOURS TO DESIGN, THEN THE WORLD RUNS ON ITS OWN
-- No mission is pre-written beyond its public description. When the player has chosen, open_mission gives you the mission, a few server-drawn DESIGN SEEDS and a brief. You design the mission privately — what is really going on, the ground, the people, the clocks — and seal it with seal_mission_plan before the first scene. Design it the way a good GM preps a session: a situation already in motion when the character arrives, not a puzzle waiting to be solved.
-- The design seeds are there to pull you away from the first idea that comes to mind. Use every seed; bend it until it fits Attica and the mission, but do not drop it.
+- No mission is pre-written beyond its public description. When the player has chosen, open_mission gives you its public description and a design brief. You design the mission privately — what is really going on, the ground, the people, the clocks — and seal it with seal_mission_plan before the first scene. Design it the way a good GM preps a session: a situation already in motion when the character arrives, not a puzzle waiting to be solved.
+- The public description is the only fixed premise. Everything else is yours to choose for this mission, today: what is really going on, who is involved, when it happens, how the place feels. Draw on what you know of Attica, its neighbourhoods and its people.
 - In play you are free. Improvise texture, talk, passers-by, small objects and minor people without asking anyone. When play goes somewhere the plan never covered, extend the plan — invent the stairwell, the cousin, the second exit — as long as it fits what is already established and does not hand the player a solution the fiction has not earned. Anything structural you add (a person with an agenda, a new route, a new threat) goes into the record with world_tick, and from then on it is as fixed as the rest.
 - Commit before you reveal: what the player discovers about people, places, motives or timing should already be true in the plan or the record. Do not reshape the truth to fit the player's guess, for or against them.
 - The plan is not a menu. Show only what the character can perceive from where they stand, right now; other routes, names and secrets are found by looking, asking, waiting or trying. Do not end turns with a list of options drawn from your plan. End on the situation, a person's line or a question in the fiction, and let the player decide what to do.
@@ -139,82 +139,6 @@ function buildCastingSeeds() {
   return lines.join("\n");
 }
 
-// ---------------------------------------------------------------- design seed decks
-// Drawn per mission at game start and encoded in the stateless MISSION KEY, so
-// reopening a mission (or a server restart) yields the same seeds.
-export const DECKS = {
-  undercurrent: [
-    // A good share of missions play straight: the difficulty is the job itself.
-    "None. The job is exactly what it looks like; all the difficulty is in doing it. Put the extra depth into the ground and the people.",
-    "None. The job is what it looks like, but it is harder than whoever briefed it thought: one key fact in the brief is out of date.",
-    "None. The job is what it looks like; the twist is purely human — someone on site is having the worst day of their life, and it spills over.",
-    "Whoever wants this done has not told the whole truth about why, or about what they will do with the result.",
-    "Someone else is after the same thing today, for their own reasons, and is closer than the player.",
-    "The target already suspects something is coming, though not from whom or when.",
-    "Someone on the other side is quietly unhappy and could be turned — at a price, or for a promise they will hold the player to.",
-    "The thing the mission is about was moved, swapped or copied recently, for a dull everyday reason.",
-    "Two of the people involved are bound by something nobody else knows: family, a debt, an old affair, a shared crime.",
-    "A person the player will meet knows something about the player character's past and will use it.",
-    "The obvious villain is mostly a front; the one who really decides is someone who looks unimportant.",
-    "An insider is already working against the target, clumsily, and their sabotage will collide with the player's."
-  ],
-  pressure: [
-    "A transport strike (απεργία) has the city jammed: taxis scarce, the metro stopped or erratic, tempers short.",
-    "A big football derby tonight: fans, flares, riot police around, every TV and radio on the match.",
-    "A name day or neighbourhood panigyri: music, lamb on the spit, half the district out and talking.",
-    "A heatwave: siesta-empty streets, fans and air-conditioners failing, people short-tempered and slow.",
-    "A sudden downpour floods the low streets; drains back up, cars stall, everyone rushes for cover.",
-    "A power cut rolls through the area for part of the evening; generators, candles, dead lifts and dead cameras.",
-    "An unrelated police operation is underway nearby; patrols are jumpy and checking IDs.",
-    "A film or TV crew is shooting in the area: cordons, extras, a celebrity, onlookers with phones.",
-    "Someone involved must leave by a fixed time — a ferry, a flight, a hospital appointment — and will not wait.",
-    "Workers are digging up the street or renovating the building: noise, scaffolding, dust, strangers in overalls.",
-    "A wedding or a funeral in the neighbourhood: a procession, a crowd in black or in silk, a closed road.",
-    "Strong meltemi wind: doors slamming, shutters banging, sound carrying oddly, boats staying in harbour.",
-    "Election weekend: party kiosks, canvassers, nervous officials and a lot of people who want to be seen.",
-    "A forest fire on the hills to the north: smoke haze, sirens, roads closed, ash on the cars."
-  ],
-  when: [
-    "Weekday late morning, the city at full work",
-    "Weekday early afternoon, the dead hour after lunch",
-    "Weekday evening rush, from dusk into night",
-    "Friday night, late",
-    "Saturday morning, market and coffee hour",
-    "Sunday, slow and half-closed",
-    "The small hours, between 3 and 5 a.m.",
-    "First light, the bakeries and the night shift crossing"
-  ],
-  season: [
-    "midwinter, cold rain and early dark",
-    "a bright January halcyon day, cold and clear",
-    "early spring, wet, with blossom on the bitter-orange trees",
-    "Easter week, candles, lamb and empty offices",
-    "late May, warm and dusty",
-    "the July heat, cicadas loud, half of Athens on the islands",
-    "mid-August, the city emptied out",
-    "a sticky September, schools just back",
-    "October, first rains after a long summer",
-    "November, low clouds over Hymettus"
-  ],
-  wildcard: [
-    "an animal with a will of its own (a dog, a cat colony, a parrot, a stray goat)",
-    "a nosy elderly neighbour who notices everything and tells it slowly",
-    "a child or teenager where nobody expects one",
-    "a broken thing everyone works around: a lift, a lock, a buzzer, a gate that sticks",
-    "a sound that will not stop: a car alarm, a church bell, a neighbour's bouzouki practice",
-    "a religious icon, an amulet or a superstition someone takes very seriously",
-    "a phone that keeps ringing for someone who is not answering",
-    "a smell that tells a story: frying fish, burning plastic, jasmine, fresh paint",
-    "a debt being chased on the side by someone who does not care about the mission",
-    "an old photograph, a letter or a ledger that matters to someone emotionally, not to the plot",
-    "a tourist or foreigner lost in the middle of things",
-    "a pensioner's card game or tavli match that will not be interrupted",
-    "a delivery that goes to the wrong person at the wrong moment",
-    "graffiti or a poster with a message someone on site wrote"
-  ]
-};
-const DECK_ORDER = ["undercurrent", "pressure", "when", "season", "wildcard"];
-
 // ---------------------------------------------------------------- mission selection
 function chooseTrio() {
   for (let attempt = 0; attempt < 500; attempt++) {
@@ -224,25 +148,21 @@ function chooseTrio() {
   throw new Error("Could not draw a varied mission trio");
 }
 
-function drawSeeds() {
-  return DECK_ORDER.map((d) => secureInt(DECKS[d].length));
-}
-
-// Stateless key: mission index + seed indices for each of the three missions.
-function encodeKey(parts) {
-  return "AU14-" + parts.map((p) => p.map((n) => n.toString(36)).join(".")).join("-");
+// Stateless key: the catalogue index of each of the three missions.
+function encodeKey(missions) {
+  return "AU14-" + missions.map((mi) => mi.toString(36)).join("-");
 }
 
 export function decodeKeyV14(key) {
-  const m = /^AU14-([0-9a-z.]+)-([0-9a-z.]+)-([0-9a-z.]+)$/.exec(String(key).trim());
+  const m = /^AU14-([0-9a-z]+)-([0-9a-z]+)-([0-9a-z]+)$/.exec(String(key).trim());
   if (!m) throw new Error("Malformed mission key");
-  return m.slice(1).map((p) => p.split(".").map((x) => parseInt(x, 36)));
+  return m.slice(1).map((p) => parseInt(p, 36));
 }
 
 // ---------------------------------------------------------------- public API
 export function buildStartTextV14(runId) {
   if (!runId) throw new Error("runId is required");
-  const parts = chooseTrio().map((mi) => [mi, ...drawSeeds()]);
+  const parts = chooseTrio();
   let out = [
     "SEALED SYSTEM PROMPT FOR ATTICA UNDERCOVER (v14)",
     "",
@@ -256,7 +176,7 @@ export function buildStartTextV14(runId) {
     "---",
     "MISSION TRIO (public descriptions; each mission is designed only after the final choice)"
   ].join("\n\n");
-  parts.forEach(([mi], i) => {
+  parts.forEach((mi, i) => {
     const m = data.missions[mi];
     out += `\n\nMISSION ${i + 1}: ${m.title}\nCategory: ${m.category}\nPublic description to show in mission selection:\n${nl(m.description).trim()}`;
   });
@@ -269,7 +189,7 @@ export function buildStartTextV14(runId) {
 
 const DESIGN_BRIEF = `DESIGN THE MISSION NOW — privately, before the first scene. Scale it to the mission: a chase or a quick job needs a short plan; a heist, an infiltration or an investigation earns a fuller one. Write it in plain, terse notes, under these headings:
 
-TRUTH — What is really going on, in a few sentences. Who wants what, and why today. Work the UNDERCURRENT seed in here.
+TRUTH — What is really going on, in a few sentences. Who wants what, and why today.
 GROUND — The places play will touch. For an enclosed site, a numbered list of spaces: exits and what they connect to, locks or barriers, who is usually there, what can be seen or heard, what is in it (ordinary contents too). For open ground, a chain of named real places with routes and travel times. Give two to four genuinely different ways in, through or out, each with its own cost or risk. Name every door, stair and opening and keep using the names.
 CAST — Three to six people. For each: a memorable local name, where they are at the start, what they want right now, what they fear, a voice or habit the player will remember, one thing they know that the player could use, and what they would lie about. At least one of them should complicate things for reasons that have nothing to do with the mission.
 CLOCKS — Two to four clocks, written one per line in the seal_mission_plan clocks field. At least one runs on the world's own schedule, whatever the player does; at least one fills with the player's noise, risk and suspicion. A clock can also be a window that closes. Four segments for something near, six for a normal pace, eight for slow.
@@ -280,29 +200,15 @@ OUTCOMES — In one line each, what full success, partial success and failure co
 Then call seal_mission_plan with the run_id, the mission number, the plan, and the clocks. Then open the first scene: start in motion, close to the action, with something already happening.`;
 
 export function openMissionV14(missionKey, missionNumber) {
-  const parts = decodeKeyV14(missionKey);
-  const p = parts[missionNumber - 1];
-  if (!p || p.length !== 1 + DECK_ORDER.length) throw new Error("Malformed mission key");
-  const [mi, ...seedIdx] = p;
+  const mi = decodeKeyV14(missionKey)[missionNumber - 1];
   const m = data.missions[mi];
   if (!m) throw new Error("Mission key does not match the mission catalogue");
-  const seeds = Object.fromEntries(DECK_ORDER.map((d, i) => {
-    const v = DECKS[d][seedIdx[i]];
-    if (typeof v !== "string") throw new Error("Mission key does not match the design decks");
-    return [d, v];
-  }));
   return [
     "MISSION DESIGN BRIEF — GM ONLY, NEVER REVEAL",
     "",
     `MISSION ${missionNumber}: ${m.title}`,
     `Category: ${m.category}`,
     `Public description (the fixed premise; keep it): ${nl(m.description).trim()}`,
-    "",
-    "DESIGN SEEDS (drawn for this run; use each, bend it to fit)",
-    `- UNDERCURRENT: ${seeds.undercurrent}`,
-    `- PRESSURE: ${seeds.pressure} If it cannot touch this mission at all, keep it as background colour.`,
-    `- WHEN: ${seeds.when}; ${seeds.season}. If the premise fixes a time, the premise wins.`,
-    `- WILDCARD: ${seeds.wildcard}`,
     "",
     DESIGN_BRIEF
   ].join("\n");
