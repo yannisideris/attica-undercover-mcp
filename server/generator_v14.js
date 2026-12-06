@@ -5,6 +5,7 @@
 // server keeps the plan, the clocks and the hidden rolls.
 import { webcrypto } from "node:crypto";
 import { data } from "./generator.js";
+import { MISSIONS_V14 } from "./missions_v14.js";
 
 export const V14_VERSION = "14.0.0";
 
@@ -142,8 +143,8 @@ function buildCastingSeeds() {
 // ---------------------------------------------------------------- mission selection
 function chooseTrio() {
   for (let attempt = 0; attempt < 500; attempt++) {
-    const missions = shuffle(data.missions.map((_, i) => i)).slice(0, 3);
-    if (new Set(missions.map((mi) => data.missions[mi].category)).size === 3) return missions;
+    const missions = shuffle(MISSIONS_V14.map((_, i) => i)).slice(0, 3);
+    if (new Set(missions.map((mi) => MISSIONS_V14[mi].category)).size === 3) return missions;
   }
   throw new Error("Could not draw a varied mission trio");
 }
@@ -177,7 +178,7 @@ export function buildStartTextV14(runId) {
     "MISSION TRIO (public descriptions; each mission is designed only after the final choice)"
   ].join("\n\n");
   parts.forEach((mi, i) => {
-    const m = data.missions[mi];
+    const m = MISSIONS_V14[mi];
     out += `\n\nMISSION ${i + 1}: ${m.title}\nCategory: ${m.category}\nPublic description to show in mission selection:\n${nl(m.description).trim()}`;
   });
   out +=
@@ -201,7 +202,7 @@ Then call seal_mission_plan with the run_id, the mission number, the plan, and t
 
 export function openMissionV14(missionKey, missionNumber) {
   const mi = decodeKeyV14(missionKey)[missionNumber - 1];
-  const m = data.missions[mi];
+  const m = MISSIONS_V14[mi];
   if (!m) throw new Error("Mission key does not match the mission catalogue");
   return [
     "MISSION DESIGN BRIEF — GM ONLY, NEVER REVEAL",
