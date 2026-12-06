@@ -193,7 +193,7 @@ export function createAtticaServerV14() {
     {
       title: "Hidden world roll",
       description:
-        "Roll a hidden d20 for an uncertain NPC or world action that the plan and established facts do not settle (does the guard look up, does the buyer believe the call, does the car start). Decide the DC from the fiction before calling. Never for the player character's own actions: those use the player's d20.",
+        "Roll a hidden d20 for an uncertain NPC or world action that the plan and established facts do not settle. Decide the DC from the fiction before calling. Never for the player character's own actions: those use the player's d20.",
       inputSchema: {
         run_id: z.string().uuid().describe("The run_id from the start prompt."),
         what: z.string().min(3).max(400).describe("Who is attempting what."),
