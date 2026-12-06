@@ -59,7 +59,12 @@ function coreRulesV14() {
     "- The AI GM creates the three characters after reading the sealed mission list, so the characters can feel suitable for this random trio. Still, do not make the mission list depend on the characters.",
     "- The AI GM creates the three characters after reading the three public mission descriptions, so the characters can feel suitable for this random trio. Still, do not make the mission list depend on the characters.\n" +
       "- Build character 1, 2 and 3 on the matching CASTING SEED below. Keep each seed's gender and the listed order. Treat age, home ground and line of work as a starting point you may bend or turn sideways, not a form to fill in.\n" +
-      "- Livelihoods should differ from each other and from the surface of the missions. Delivery riders, couriers and hired drivers are not a default for street-level characters."
+      "- Livelihoods should differ from each other and from the surface of the missions."
+  );
+  t = replaceExact(
+    t,
+    "- Announce the roll, stat, modifier, and DC only after the player states the action. Do not pre-explain possible outcomes by roll band.",
+    "- Announce the roll, stat and modifier only after the player states the action. Fix the DC privately at that moment and reveal it only after the player gives the result, together with the total, then narrate. Do not pre-explain possible outcomes by roll band."
   );
   t = replaceExact(
     t,
