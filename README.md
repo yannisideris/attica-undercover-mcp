@@ -1,22 +1,17 @@
-# Attica Undercover — an AI-run crime RPG (MCP server)
+# Attica Undercover
 
-A text RPG set in present-day Attica, Greece, played inside Claude or ChatGPT. The AI is your
-Game Master; this MCP server feeds it a freshly generated **sealed scenario**. That scenario holds
-three possible missions, casting seeds, hidden facts and off-screen clocks the GM must respect, so
-the story can't simply bend to whatever you type. You pick a character, pick a mission, and play
-it out with d20 rolls.
+A text crime RPG set in present-day Attica, Greece, played in ChatGPT or Claude. The AI runs the
+game; this MCP server generates each game's missions, characters' starting points and hidden facts,
+so the GM can't just make things up as it goes. You pick a character, pick a mission, and play it
+out with d20 rolls.
 
-## Connect & Play (about 1 minute)
+## How to play
 
-A public server is already running. You don't need to install anything.
-
-**1. Copy the server URL**
+The server is already online at:
 
 ```
 https://attica-undercover-mcp.onrender.com/mcp-v13
 ```
-
-**2. Add it to your AI app**
 
 **ChatGPT** (web, on a plan that offers Developer mode):
 1. *Settings → Apps & Connectors → Advanced settings* and switch on **Developer mode**.
@@ -25,7 +20,7 @@ https://attica-undercover-mcp.onrender.com/mcp-v13
    Tick that you trust the app, then **Create**.
 4. In a new chat, click **+** → **Developer mode** and switch on *Attica Undercover*.
 
-(OpenAI renames these menus from time to time. If a label differs, look for "Connectors", "Apps" or "Developer mode".)
+OpenAI renames these menus now and then; if a label differs, look for "Connectors", "Apps" or "Developer mode".
 
 **Claude** (claude.ai or the desktop app):
 1. *Settings → Connectors → Add custom connector*.
@@ -37,67 +32,42 @@ https://attica-undercover-mcp.onrender.com/mcp-v13
 claude mcp add --transport http attica https://attica-undercover-mcp.onrender.com/mcp-v13
 ```
 
-**3. Start a game**
+Then type **Start Attica Undercover** in a new chat. Play in whatever language you write in.
 
-In a new chat, type:
+The server is on a free plan and sleeps when idle, so the first request can take up to a minute.
+If you get a timeout, try again.
 
-> Start Attica Undercover
+## Versions
 
-The GM introduces three characters to choose from, then three missions. After that, just play:
-say what you do, and the GM narrates and asks for rolls. Write in the language you want to play in.
+- `/mcp-v13` (recommended): only the chosen mission is loaded into the chat, and the scenario's
+  layout, key NPCs and background events are fixed before the first scene. If the server restarts
+  mid-game, the GM rebuilds the state from the story so far.
+- `/mcp`: v12.2, the original version, unchanged.
 
-> **First connection slow?** The server runs on a free hosting plan that sleeps when idle.
-> The first request can take 20–60 seconds while it wakes up. If the AI reports a timeout, just
-> ask it again.
-
-## Two versions
-
-| URL path | Version | Notes |
-|---|---|---|
-| `/mcp-v13` | **v13 (recommended)** | Only the chosen mission's dossier enters the chat, so play is less noisy. Locations, NPC motives and an off-screen timeline are fixed before the first scene. If the server restarts mid-game, the GM rebuilds the state from the story so far. |
-| `/mcp` | v12.2 (classic) | The original version, kept unchanged. All three missions are sealed in the first prompt. |
-
-### Tools (v13)
-
-| Tool | What it does |
-|---|---|
-| `start_attica_undercover` | Generates a new sealed game: rules, casting seeds and three public mission descriptions. |
-| `open_mission_dossier` | Opens the full sealed dossier for the mission the player picked. |
-| `initialize_mission_state` | Locks the scenario's structure (map, key NPCs, timeline) before the first scene. |
-| `read_mission_state` / `record_mission_event` | Let the GM read the hidden state and log what happened after each scene. |
-
-You never call these yourself. The AI calls them as the game goes on.
-
-## Run your own server
-
-**Deploy to Render (free):**
+## Running your own server
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/yannisideris/attica-undercover-mcp)
 
-Then use `https://<your-service>.onrender.com/mcp-v13` as the connector URL.
+Then use `https://<your-service>.onrender.com/mcp-v13`.
 
-**Run locally** (Node 20+):
+Locally (Node 20+):
 
 ```
 npm install
 npm start
 ```
 
-The server listens on port `8787` (or `$PORT`). Connect with
-`claude mcp add --transport http attica http://localhost:8787/mcp-v13`.
-Web apps such as claude.ai can't reach `localhost`, so for those you need a public URL.
+It listens on port `8787` (or `$PORT`). Claude Code can connect to `http://localhost:8787/mcp-v13`;
+web apps can't reach `localhost`, so they need a public URL. Docker:
+`docker build -t attica . && docker run -p 8787:8787 attica`.
 
-Or use Docker: `docker build -t attica . && docker run -p 8787:8787 attica`.
+Tests: `npm test` (v12.2) and `node server/test-v13.js` (300 simulated v13 games).
 
-**Tests:** `npm test` runs the v12.2 generator tests. `node server/test-v13.js` simulates 300 v13 games.
+### Technical notes
 
-## Endpoints
-
-- `GET /`: health check
-- `POST /mcp`: v12.2, Streamable HTTP MCP (stateless)
-- `POST /mcp-v13`: v13, Streamable HTTP MCP (stateless)
-
-Hidden game state is kept in `runtime/attica-hidden-state.json` and is capped at the last 1000 runs.
-On free hosting this file is wiped on restart. v13 handles that by having the GM rebuild the state.
-
-See [CHANGES_v13.md](CHANGES_v13.md) for the v13 design notes (in Greek).
+- Endpoints: `GET /` health check, `POST /mcp` and `POST /mcp-v13` (stateless Streamable HTTP).
+- v13 tools: `start_attica_undercover`, `open_mission_dossier`, `initialize_mission_state`,
+  `read_mission_state`, `record_mission_event`.
+- Hidden state lives in `runtime/attica-hidden-state.json` (last 1000 games) and is wiped when a
+  free Render instance restarts.
+- Design notes for v13, in Greek: [CHANGES_v13.md](CHANGES_v13.md).
