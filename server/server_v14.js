@@ -41,7 +41,7 @@ function stateText(run) {
     run.plan,
     "",
     "CLOCKS",
-    ...run.clocks.map((c) => `- ${bar(c)} — when full: ${c.onFull}`),
+    ...(run.clocks.length ? run.clocks.map((c) => `- ${bar(c)} — when full: ${c.onFull}`) : ["(none)"]),
     "",
     "RECORD SINCE THE PLAN WAS SEALED"
   ];
@@ -96,17 +96,17 @@ export function createAtticaServerV14() {
     {
       title: "Seal the mission plan",
       description:
-        "Use once, after open_mission and before the first scene. Saves your private mission design (TRUTH, GROUND, CAST, LEVERAGE, TURN, OUTCOMES) and its clocks on the server. A sealed plan is not replaced; later changes go through world_tick.",
+        "Use once, after open_mission and before the first scene. Saves your private mission design and its clocks, if it has any, on the server. A sealed plan is not replaced; later changes go through world_tick.",
       inputSchema: {
         run_id: z.string().uuid().describe("The run_id from the start prompt."),
         mission_number: z.number().int().min(1).max(3).describe("The chosen mission number, 1-3."),
         mission_title: z.string().max(240).optional().describe("The mission title."),
-        plan: z.string().min(40).max(30000).describe("The full private design, under the headings TRUTH, GROUND, CAST, LEVERAGE, TURN, OUTCOMES."),
+        plan: z.string().min(40).max(30000).describe("The full private design: TRUTH, OUTCOMES and whatever else this mission needs."),
         clocks: z
           .string()
-          .min(5)
           .max(4000)
-          .describe("Two to four clocks, one per line: Name | segments (2-12) | what happens when it fills. Example: Doorman's suspicion | 4 | he calls the owner and locks the service stair")
+          .optional()
+          .describe("The mission's clocks, if it has any, one per line: Name | segments (2-12) | what happens when it fills. Leave empty for none.")
       },
       annotations: { readOnlyHint: false, openWorldHint: false, destructiveHint: false }
     },
@@ -117,7 +117,7 @@ export function createAtticaServerV14() {
       const r = sealPlanV14({ runId: run_id, missionNumber: mission_number, missionTitle: mission_title, plan, clocks: parsed });
       if (r.status === "already_sealed") return text("A plan is already sealed for this run and stays as it is. Continue play; use world_tick for changes.");
       return text(
-        "Plan sealed. Clocks:\n" + parsed.map((c) => "- " + bar(c)).join("\n") +
+        "Plan sealed. Clocks:" + (parsed.length ? "\n" + parsed.map((c) => "- " + bar(c)).join("\n") : " none") +
           "\nNow open the first scene, in motion. Keep this bookkeeping out of the prose."
       );
     }
@@ -136,7 +136,7 @@ export function createAtticaServerV14() {
           .string()
           .max(500)
           .optional()
-          .describe("Clocks to move, e.g. \"Suspicion +2, Ferry departure +1\". Negative values wind a clock back when the fiction earns it."),
+          .describe("Clocks to move, by their exact names, each with a signed number, separated by commas. Negative values wind a clock back when the fiction earns it."),
         new_clock: z
           .string()
           .max(800)
@@ -178,10 +178,10 @@ export function createAtticaServerV14() {
       });
       if (!result) return text(NO_RUN, true);
       const { run, notes, fired } = result;
-      const out = ["Recorded.", "Clocks: " + run.clocks.map(bar).join("; ")];
+      const out = ["Recorded.", "Clocks: " + (run.clocks.length ? run.clocks.map(bar).join("; ") : "none")];
       for (const c of fired)
         out.push(`CLOCK FULL — ${c.name}: ${c.onFull}\nThis happens now, wherever the player is. Let them meet it through what their character can notice.`);
-      if (run.quiet >= 3 && !fired.length)
+      if (run.clocks.length && run.quiet >= 3 && !fired.length)
         out.push("Note: no clock has moved for several beats. If time has passed or risks were taken, the world should be closing in.");
       out.push(...notes);
       return text(out.join("\n"));

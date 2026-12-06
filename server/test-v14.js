@@ -70,7 +70,12 @@ if (!bad) failures.push("malformed key accepted");
 
 if (!validatePlanV14("TRUTH: short", "A | 4 | x\nB | 6 | y")) failures.push("short plan accepted");
 const plan = "TRUTH: the cleaner runs it.\nGROUND: 1 gate, 2 dock, 3 lab.\nCAST: Maria, Bakalis.\nLEVERAGE: ledger in flour sack.\nTURN: Maria offers a deal.\nOUTCOMES: full success = lab burnt and ledger taken." + " detail".repeat(80);
-if (!validatePlanV14(plan, "Only one | 4 | x")) failures.push("one clock accepted");
+for (const none of [undefined, "", "none"]) if (validatePlanV14(plan, none)) failures.push("plan without clocks rejected: " + JSON.stringify(none));
+if (validatePlanV14(plan, "Only one | 4 | x")) failures.push("plan with one clock rejected");
+if (!validatePlanV14(plan, "a clock with no segments")) failures.push("malformed clock line accepted");
+if (!validatePlanV14("TRUTH: the cleaner runs it." + " detail".repeat(80), "")) failures.push("plan without OUTCOMES accepted");
+const sampleBrief = openMissionV14("AU14-0-1-2", 1);
+if (/e\.g\.|for example|Example:|Three to six|Two to four/i.test(sampleBrief)) failures.push("brief still has examples or fixed counts");
 if (validatePlanV14(plan, "Delivery run | 6 | stash leaves\n- Alert | 4 | hunted")) failures.push("good plan rejected: " + validatePlanV14(plan, "Delivery run | 6 | stash leaves\n- Alert | 4 | hunted"));
 const clocks = parseClocks("1. Delivery run | 6 | stash leaves | by scooter\nnonsense line\nAlert | 99 | x");
 if (clocks.length !== 1 || clocks[0].onFull !== "stash leaves | by scooter") failures.push("clock parsing");
