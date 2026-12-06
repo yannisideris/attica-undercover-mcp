@@ -28,6 +28,33 @@ for (let n = 0; n < 500; n++) {
 }
 if (seen.size < 60) failures.push("too few distinct missions drawn: " + seen.size);
 
+// Every mission: the brief carries its full public description verbatim and
+// nothing from the old private dossiers (mission_blocks) reaches the GM.
+const nlz = (s) => String(s).replace(/\r\n?/g, "\n").trim();
+const privateLines = new Set();
+for (const m of data.missions) {
+  const pub = nlz(m.description);
+  for (const block of data.mission_blocks[m.title] || []) {
+    for (const line of nlz(block).split("\n")) {
+      const l = line.trim();
+      if (l.length >= 40 && !pub.includes(l) && !/^MISSION \d|^Category:|^Public description/.test(l)) privateLines.add(l);
+    }
+  }
+}
+const all = data.missions.map((_, i) => i);
+for (let i = 0; i < all.length; i += 3) {
+  const trio = [all[i], all[(i + 1) % all.length], all[(i + 2) % all.length]];
+  const key = "AU14-" + trio.map((n) => n.toString(36)).join("-");
+  trio.forEach((mi, k) => {
+    const brief = openMissionV14(key, k + 1);
+    const m = data.missions[mi];
+    if (!brief.includes(nlz(m.description))) failures.push("brief lacks full public description: " + m.title);
+    for (const l of privateLines) if (brief.includes(l)) { failures.push("dossier text leaked into brief: " + m.title); break; }
+  });
+}
+const sample = buildStartTextV14("leak-check");
+for (const l of privateLines) if (sample.includes(l)) { failures.push("dossier text leaked into start text"); break; }
+
 let bad = false;
 try { openMissionV14("AU14-zz", 1); } catch { bad = true; }
 if (!bad) failures.push("malformed key accepted");
