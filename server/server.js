@@ -160,7 +160,7 @@ const MCP_PATH = "/mcp";
 // /mcp-v14 is kept as an alias for existing test connectors.
 const MCP_PATHS = {
   "/mcp": createAtticaServer,
-  "/mcp-v13": createAtticaServerV14,
+  "/mcp-v13": () => createAtticaServerV14({ legacyV13: true }),
   "/mcp-v13-classic": createAtticaServerV13,
   "/mcp-v14": createAtticaServerV14
 };

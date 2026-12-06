@@ -64,7 +64,8 @@ web apps can't reach `localhost`, so they need a public URL. Docker:
 `docker build -t attica . && docker run -p 8787:8787 attica`.
 
 Tests: `npm test` (v12.2), `node server/test-v13.js` (300 simulated v13 games) and
-`node server/test-v14.js` (500 simulated v14 games).
+`node server/test-v14.js` (500 simulated v14 games), `node server/test-v13-compat.js`
+(old v13 tool names still work on `/mcp-v13`, for ChatGPT connectors added before the switch).
 
 ### Technical notes
 
