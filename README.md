@@ -39,9 +39,11 @@ If you get a timeout, try again.
 
 ## Versions
 
-- `/mcp-v13` (recommended): only the chosen mission is loaded into the chat, and the scenario's
-  layout, key NPCs and background events are fixed before the first scene. If the server restarts
-  mid-game, the GM rebuilds the state from the story so far.
+- `/mcp-v13` (recommended, now serving v14): the GM designs each mission privately from its public
+  description alone (what is really going on, places, people, clocks, a held-back turn), seals the
+  plan on the server before the first scene, and the world then moves on its own. If the server
+  restarts mid-game, the GM rebuilds the plan from the story so far.
+- `/mcp-v13-classic`: the previous v13 (prepared dossiers), kept for rollback.
 - `/mcp`: v12.2, the original version, unchanged.
 
 ## Running your own server
@@ -61,12 +63,16 @@ It listens on port `8787` (or `$PORT`). Claude Code can connect to `http://local
 web apps can't reach `localhost`, so they need a public URL. Docker:
 `docker build -t attica . && docker run -p 8787:8787 attica`.
 
-Tests: `npm test` (v12.2) and `node server/test-v13.js` (300 simulated v13 games).
+Tests: `npm test` (v12.2), `node server/test-v13.js` (300 simulated v13 games) and
+`node server/test-v14.js` (500 simulated v14 games).
 
 ### Technical notes
 
-- Endpoints: `GET /` health check, `POST /mcp` and `POST /mcp-v13` (stateless Streamable HTTP).
-- v13 tools: `start_attica_undercover`, `open_mission_dossier`, `initialize_mission_state`,
+- Endpoints: `GET /` health check, `POST /mcp`, `POST /mcp-v13` (v14), `POST /mcp-v13-classic` and
+  `POST /mcp-v14` (alias) (stateless Streamable HTTP).
+- v14 tools: `start_attica_undercover`, `open_mission`, `seal_mission_plan`, `world_tick`,
+  `hidden_roll`, `read_mission_state`.
+- v13 (classic) tools: `start_attica_undercover`, `open_mission_dossier`, `initialize_mission_state`,
   `read_mission_state`, `record_mission_event`.
 - Hidden state lives in `runtime/attica-hidden-state.json` (last 1000 games) and is wiped when a
   free Render instance restarts.

@@ -156,7 +156,14 @@ const ADMIN_TOKEN_SHA256 = "14489a3e2bb9ee6fcbdaaf3b317d361ea7eba8ed2227b5b26079
 const port = Number(process.env.PORT ?? 8787);
 const MCP_PATH = "/mcp";
 // v13 profile is served side by side for A/B play; /mcp stays v12.2.
-const MCP_PATHS = { "/mcp": createAtticaServer, "/mcp-v13": createAtticaServerV13, "/mcp-v14": createAtticaServerV14 };
+// /mcp-v13 is the public link and now serves v14; the previous v13 stays at /mcp-v13-classic for rollback.
+// /mcp-v14 is kept as an alias for existing test connectors.
+const MCP_PATHS = {
+  "/mcp": createAtticaServer,
+  "/mcp-v13": createAtticaServerV14,
+  "/mcp-v13-classic": createAtticaServerV13,
+  "/mcp-v14": createAtticaServerV14
+};
 
 const httpServer = createServer(async (req, res) => {
   if (!req.url) {
@@ -178,7 +185,7 @@ const httpServer = createServer(async (req, res) => {
   }
 
   if (req.method === "GET" && url.pathname === "/") {
-    res.writeHead(200, { "content-type": "text/plain; charset=utf-8" }).end("Attica Undercover MCP server v12.2.0 (/mcp) + v13.0.0 (/mcp-v13) + v14.0.0 (/mcp-v14)");
+    res.writeHead(200, { "content-type": "text/plain; charset=utf-8" }).end("Attica Undercover MCP server v12.2.0 (/mcp) + v14.0.0 (/mcp-v13, /mcp-v14) + v13.0.0 (/mcp-v13-classic)");
     return;
   }
 
