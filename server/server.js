@@ -4,8 +4,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { z } from "zod";
 import { buildSealedText } from "./generator.js";
-import { initializeMissionState, readMissionState, recordMissionEvent, listRuns } from "./state-store.js";
+import { initializeMissionState, readMissionState, recordMissionEvent, listRuns, listRunsV14 } from "./state-store.js";
 import { createAtticaServerV13 } from "./server_v13.js";
+import { createAtticaServerV14 } from "./server_v14.js";
 
 function hiddenStateText(run) {
   const lines = [
@@ -155,7 +156,7 @@ const ADMIN_TOKEN_SHA256 = "14489a3e2bb9ee6fcbdaaf3b317d361ea7eba8ed2227b5b26079
 const port = Number(process.env.PORT ?? 8787);
 const MCP_PATH = "/mcp";
 // v13 profile is served side by side for A/B play; /mcp stays v12.2.
-const MCP_PATHS = { "/mcp": createAtticaServer, "/mcp-v13": createAtticaServerV13 };
+const MCP_PATHS = { "/mcp": createAtticaServer, "/mcp-v13": createAtticaServerV13, "/mcp-v14": createAtticaServerV14 };
 
 const httpServer = createServer(async (req, res) => {
   if (!req.url) {
@@ -177,7 +178,7 @@ const httpServer = createServer(async (req, res) => {
   }
 
   if (req.method === "GET" && url.pathname === "/") {
-    res.writeHead(200, { "content-type": "text/plain; charset=utf-8" }).end("Attica Undercover MCP server v12.2.0 (/mcp) + v13.0.0 (/mcp-v13)");
+    res.writeHead(200, { "content-type": "text/plain; charset=utf-8" }).end("Attica Undercover MCP server v12.2.0 (/mcp) + v13.0.0 (/mcp-v13) + v14.0.0 (/mcp-v14)");
     return;
   }
 
@@ -191,7 +192,7 @@ const httpServer = createServer(async (req, res) => {
       return;
     }
     const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 10));
-    res.writeHead(200, { "content-type": "application/json; charset=utf-8" }).end(JSON.stringify(listRuns(limit), null, 2));
+    res.writeHead(200, { "content-type": "application/json; charset=utf-8" }).end(JSON.stringify(url.searchParams.get("v") === "14" ? listRunsV14(limit) : listRuns(limit), null, 2));
     return;
   }
 

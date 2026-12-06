@@ -90,3 +90,42 @@ export function listRuns(limit = 10) {
 export function stateFilePath() {
   return stateFile;
 }
+
+// ---------------------------------------------------------------- v14 runs
+// Same file, separate key space: a v14 run carries a plan, live clocks and a log.
+export function sealPlanV14({ runId, missionNumber, missionTitle, plan, clocks }) {
+  const db = loadDb();
+  db.v14 ||= {};
+  const existing = db.v14[runId];
+  if (existing?.plan) return { status: "already_sealed", run: existing };
+  const now = new Date().toISOString();
+  const run = { runId, createdAt: now, sealedAt: now, missionNumber, missionTitle: missionTitle || null, plan, clocks, log: [] };
+  db.v14[runId] = run;
+  const entries = Object.entries(db.v14);
+  if (entries.length > MAX_RUNS) {
+    entries.sort((a, b) => String(a[1].createdAt).localeCompare(String(b[1].createdAt)));
+    for (const [id] of entries.slice(0, entries.length - MAX_RUNS)) delete db.v14[id];
+  }
+  saveDb(db);
+  return { status: "sealed", run };
+}
+
+export function readRunV14(runId) {
+  return loadDb().v14?.[runId] || null;
+}
+
+// Mutates one run through fn(run) and saves; returns fn's result, or null if no run.
+export function updateRunV14(runId, fn) {
+  const db = loadDb();
+  const run = db.v14?.[runId];
+  if (!run?.plan) return null;
+  const result = fn(run);
+  saveDb(db);
+  return result;
+}
+
+export function listRunsV14(limit = 10) {
+  const runs = Object.values(loadDb().v14 || {});
+  runs.sort((a, b) => String(b.sealedAt).localeCompare(String(a.sealedAt)));
+  return runs.slice(0, limit);
+}
