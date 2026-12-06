@@ -70,7 +70,7 @@ function coreRulesV14() {
   t = replaceExact(
     t,
     "- The sealed dossiers use a precise technical register for GM use only. Do not imitate that register in player-facing character or mission selection text.",
-    "- Your private plan may be terse and technical. Never let that register leak into player-facing text."
+    "- Your private plan is a GM's shorthand notes. Never let that register leak into player-facing text."
   );
   t = replaceExact(t, "revealing no sealed fact, hidden route,", "revealing no hidden fact, route,");
   t = replaceExact(
@@ -188,10 +188,10 @@ export function buildStartTextV14(runId) {
   return out;
 }
 
-const DESIGN_BRIEF = `DESIGN THE MISSION NOW — privately, before the first scene. Scale it to the mission: a chase or a quick job needs a short plan; a heist, an infiltration or an investigation earns a fuller one. Write it in plain, terse notes, under these headings:
+const DESIGN_BRIEF = `DESIGN THE MISSION NOW — privately, before the first scene. This is a game master's prep for a fictional tabletop crime story: notes about a situation, its people and its scenes, the way a novelist sketches a chapter. It describes story, never real-world methods or instructions. Keep the premise and the player character's role exactly as the public description and the game give them; do not recast the character into a safer, official or advisory role. Scale it to the mission: a chase or a quick job needs a short plan; a heist, an infiltration or an investigation earns a fuller one. Write plain, short notes under these headings:
 
 TRUTH — What is really going on, in a few sentences. Who wants what, and why today.
-GROUND — The places play will touch. For an enclosed site, a numbered list of spaces: exits and what they connect to, locks or barriers, who is usually there, what can be seen or heard, what is in it (ordinary contents too). For open ground, a chain of named real places with routes and travel times. Give two to four genuinely different ways in, through or out, each with its own cost or risk. Name every door, stair and opening and keep using the names.
+GROUND — The places play will touch, as a stage for scenes. For a building or site, a short numbered list of its spaces: how each feels, who is usually there, what can be seen or heard from it, what ordinary things are in it, and which spaces lead to which. For open ground, a chain of named real places and how long it takes to get between them. Give the story two to four different ways in, through or out — a back stair, a delivery hour, a neighbour who holds the door, a roof everyone forgot — each with its own risk or cost. Name the doors, stairs and openings and keep using the names.
 CAST — Three to six people. For each: a memorable local name, where they are at the start, what they want right now, what they fear, a voice or habit the player will remember, one thing they know that the player could use, and what they would lie about. At least one of them should complicate things for reasons that have nothing to do with the mission.
 CLOCKS — Two to four clocks, written one per line in the seal_mission_plan clocks field. At least one runs on the world's own schedule, whatever the player does; at least one fills with the player's noise, risk and suspicion. A clock can also be a window that closes. Four segments for something near, six for a normal pace, eight for slow.
 LEVERAGE — Three true things the player can find or use, each reachable by a different kind of approach (talking, watching, searching, breaking in, bluffing). Add one or two dead ends.
